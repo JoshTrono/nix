@@ -39,7 +39,8 @@
       hardware.xpadneo.enable = true;
       environment.systemPackages = with pkgs; [
         prismlauncher
-        epic-games-launcher
+        unstable.epic-games-launcher
+        openttd
         (unstable.heroic.override {
           extraPkgs =
             pkgs': with pkgs'; [

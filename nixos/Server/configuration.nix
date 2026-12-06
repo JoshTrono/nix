@@ -50,6 +50,8 @@ in
     config.safe.directory = [ "/home/${vars.username}/.dotfiles" ];
   };
 
+  networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 22 ];
+
   boot.loader.systemd-boot.enable = false;
   boot.loader.efi.canTouchEfiVariables = false;
   boot.loader.grub = {
