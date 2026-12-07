@@ -11,13 +11,13 @@
     }:
     {
       nixpkgs = {
-        overlays = [
-          # Custom packages (pkgs/), modifications, and `pkgs.unstable`
-          # (see overlays/default.nix).
-          inputs.self.overlays.additions
-          inputs.self.overlays.modifications
-          inputs.self.overlays.unstable-packages
-        ];
+        # overlays = [
+        #   # Custom packages (pkgs/), modifications, and `pkgs.unstable`
+        #   # (see overlays/default.nix).
+        #   # inputs.self.overlays.additions
+        #   # inputs.self.overlays.modifications
+        #   # inputs.self.overlays.unstable-packages
+        # ];
         config.allowUnfree = true;
       };
 

@@ -29,23 +29,27 @@
     # --- Multiverse (Pull Any Published Package) ---
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
-    lanzaboote = {
-      # https://github.com/nix-community/lanzaboote/tags
-      url = "github:nix-community/lanzaboote/v1.2.0";
-      # follows unstable since lanzaboote recommends to run on unstable since it's active development
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    # lanzaboote = {
+    #   # https://github.com/nix-community/lanzaboote/tags
+    #   url = "github:nix-community/lanzaboote/v1.2.0";
+    #   # follows unstable since lanzaboote recommends to run on unstable since it's active development
+    #   inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # };
 
   };
 
   outputs =
     inputs@{
       flake-parts,
+      nixpkgs,
       home-manager,
-      lanzaboote,
 
       ...
     }:
+    let
+      inherit (nixpkgs) lib;
+      lib' = import ./lib { inherit lib; };
+    in
     flake-parts.lib.mkFlake { inherit inputs; } (
       { self, ... }:
       let
@@ -55,31 +59,53 @@
         imports = [
           # Provides the 'flake.modules.<class>.<name>' option
           flake-parts.flakeModules.modules
+
           # Loads every .nix file under ./modules as a flake-parts module
           (inputs.import-tree ./modules)
         ];
 
-        # Supported systems for your flake packages, shell, etc.
         systems = [
+          # keep-sorted start
+          "aarch64-linux"
           "x86_64-linux"
+          # keep-sorted end
         ];
 
         # Per-system outputs. 'pkgs' here is nixpkgs.legacyPackages.${system}.
         perSystem =
-          { system, ... }:
+          { pkgs, ... }:
           let
-            pkgs = import inputs.nixpkgs {
-              inherit system;
-              config.allowUnfree = true;
-            };
+            pkgs' = pkgs.extend inputs.self.overlays.default;
           in
           {
-            # Makes 'pkgs' unfree-enabled for everything else in perSystem too
-            _module.args.pkgs = pkgs;
+            apps =
+              let
+                mkApp = package: {
+                  program = lib.getExe package;
 
-            packages = import ./pkgs pkgs;
+                  meta.description = package.meta.description;
+                };
+              in
+              {
+                # keep-sorted start
+                devenv = mkApp pkgs'.devenv; # expose the overlaid devenv package to `.github/workflows/{build-devenv,update-devenv-lock}.yaml`
+                nix-update = mkApp pkgs'.nix-update; # expose the locally patched nix-update package to `.github/workflows/update-packages.yaml`
+                # keep-sorted end
+              };
 
-            formatter = pkgs.alejandra;
+            packages = import ./packages {
+              inherit lib;
+
+              pkgs = pkgs';
+            };
+
+            # nixpkgs packages as the overlays leave them
+            legacyPackages = {
+              # keep-sorted start
+              niks3 = pkgs'.unstablePkgs.niks3; # nixpkgs' niks3 client for the workflows
+              playwright-mcp = pkgs'.unstablePkgs.playwright-mcp; # the patchright build for the agentboxes' mcpproxy
+              # keep-sorted end
+            };
           };
 
         # System-independent outputs
@@ -92,7 +118,7 @@
           # (The modules themselves are exported as flake.modules.nixos.* by
           # the files under ./modules, loaded with import-tree above.)
           nixosConfigurations = {
-            Zeus =inputs.nixpkgs.lib.nixosSystem {
+            Zeus = inputs.nixpkgs.lib.nixosSystem {
               specialArgs = {
                 inherit inputs;
                 vars = hosts.Zeus;
@@ -100,26 +126,6 @@
 
               modules = [
 
-                lanzaboote.nixosModules.lanzaboote
-
-                ({ pkgs, lib, ... }: {
-
-                  environment.systemPackages = [
-                    # For debugging and troubleshooting Secure Boot.
-                    pkgs.sbctl
-                  ];
-
-                  # Lanzaboote currently replaces the systemd-boot module.
-                  # This setting is usually set to true in configuration.nix
-                  # generated at installation time. So we force it to false
-                  # for now.
-                  boot.loader.systemd-boot.enable = lib.mkForce false;
-
-                  boot.lanzaboote = {
-                    enable = true;
-                    pkiBundle = "/var/lib/sbctl";
-                  };
-                })
                 ./nixos/Zeus/configuration.nix
               ];
             };

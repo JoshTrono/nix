@@ -1,13 +1,13 @@
 # SonicWall NetExtender: installs the package from pkgs/netextender.nix and runs
 # the vendor NEService daemon (as root, outside the Nix sandboxing options).
 {
-  flake.modules.nixos.netextender = { pkgs, ... }:
+  flake.modules.nixos.netextender =
+    { pkgs, ... }:
     let
-      netextender = pkgs.callPackage ../../pkgs/netextender.nix { };
+      netextender = pkgs.callPackage ../../packages/netextender { };
     in
     {
       environment.systemPackages = [ netextender ];
-
 
       systemd.tmpfiles.rules = [
         "d /usr/local 0755 root root -"
@@ -18,7 +18,6 @@
         description = "SonicWall NetExtender Service";
         wantedBy = [ "multi-user.target" ];
         after = [ "network.target" ];
-
 
         path = with pkgs; [
           coreutils
