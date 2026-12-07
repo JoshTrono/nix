@@ -30,6 +30,8 @@ in
 
     inputs.hardware.nixosModules.framework-16-amd-ai-300-series
 
+    ./features # this will be the future of this - just one module change at a time.
+
     ./hardware-configuration.nix
   ];
 
