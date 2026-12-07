@@ -12,11 +12,7 @@
     {
       nixpkgs = {
         # overlays = [
-        #   # Custom packages (pkgs/), modifications, and `pkgs.unstable`
-        #   # (see overlays/default.nix).
-        #   # inputs.self.overlays.additions
-        #   # inputs.self.overlays.modifications
-        #   # inputs.self.overlays.unstable-packages
+        #   inputs.self.overlays.default
         # ];
         config.allowUnfree = true;
       };
