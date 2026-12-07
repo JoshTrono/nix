@@ -68,6 +68,30 @@
     jetbrains.rider
   ];
 
+  programs.vscodium = {
+    enable = true;
+
+    package = pkgs.vscode-with-extensions.override {
+      vscode = pkgs.vscodium;
+
+      vscodeExtensions = with pkgs.vscode-extensions; [
+        bbenoist.nix
+        jnoortheen.nix-ide
+      ];
+    };
+
+    profiles.default = {
+      userSettings = {
+        "editor.formatOnSave" = true;
+
+        "[nix]" = {
+          "editor.defaultFormatter" = "jnoortheen.nix-ide";
+          "editor.formatOnSave" = true;
+        };
+      };
+    };
+  };
+
   # TODO: Set your username
   home = {
     username = "${vars.username}";

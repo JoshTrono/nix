@@ -19,7 +19,6 @@ in
     nixos.nh
     nixos.de
     nixos.bootloader
-    nixos.steam
     nixos.programs
     nixos.multiverse
     nixos.nixCaches
@@ -30,7 +29,6 @@ in
     nixos.ssh
 
     inputs.hardware.nixosModules.framework-16-amd-ai-300-series
-
 
     ./hardware-configuration.nix
   ];
