@@ -8,25 +8,22 @@
   vars,
   ...
 }:
-let
-  inherit (inputs.self.modules) nixos;
-in
 {
   # You can import other NixOS modules here
   imports = [
-    # Modules exported by your own flake (from modules/)
-    nixos.base
-    nixos.nh
-    nixos.de
-    nixos.bootloader
-    nixos.programs
-    nixos.multiverse
-    nixos.nixCaches
-    nixos.vm
-    # nixos.netbird
-    nixos.netextender
-    nixos.users
-    nixos.ssh
+    ../common/base.nix
+    ../common/nh.nix
+    ../common/nix-caches.nix
+    ../common/users.nix
+    ../common/ssh.nix
+
+    ./de.nix
+    ./bootloader.nix
+    ./programs.nix
+    ./multiverse.nix
+    ./vm.nix
+    # ./netbird.nix
+    ./netextender.nix
 
     inputs.hardware.nixosModules.framework-16-amd-ai-300-series
 

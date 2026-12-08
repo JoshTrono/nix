@@ -8,15 +8,16 @@
 ## Repo Structure
 - `flake.nix`: flake-parts entrypoint; defines `nixosConfigurations` and exposes `overlays.default`.
 - `variables.nix`: per-host `vars` passed via `specialArgs` (`hostname`, `username`, `sshKeys`, `deployRef`, optional `flakeAttr`).
-- `modules/nixos/`: NixOS modules as flake-parts modules defining `flake.modules.nixos.<name>`. Common: `base`, `users`, `ssh`, `nh`, `nixCaches`, `netbird`, etc. Server-only modules live in `modules/nixos/server/`.
-- `nixos/<Host>/`: host entrypoints. Server has `disko.nix` + `hardware-raid.nix` for RAID install (`nixos/Server/SERVER-INSTALL.md`).
-- `nixos/common/features/`: reusable NixOS feature snippets imported directly by hosts (not flake-parts modules).
+- `nixos/common/`: shared NixOS modules imported by host configs (`base`, `users`, `ssh`, `nh`, `nix-caches`, `netbird`, etc.) plus shared assets.
+- `nixos/Zeus/`: Zeus host config and Zeus-only modules (`configuration.nix`, `hardware-configuration.nix`, `bootloader.nix`, `de.nix`, `programs.nix`, `vm.nix`, `netextender.nix`, `multiverse.nix`, ...).
+- `nixos/Server/`: Server host config and server-only modules (`configuration.nix`, `hardware-*.nix`, `disko.nix`, `immich.nix`, `jellyfin.nix`, `forgejo.nix`, `firewall.nix`, `mainlibrary.nix`, `SERVER-INSTALL.md`).
+- `nixos/common/features/`: reusable NixOS feature snippets imported directly by hosts (not flake-parts modules). Zeus also uses `nixos/Zeus/features/`.
 - `home-manager/`: standalone Home Manager config for Zeus.
 - `packages/` + `overlays/default.nix`: local packages/overrides (`netextender`, `debian-signed-boot`, `ublue-kernel`); overlay also provides `pkgs.unstable`/`pkgs.unstableSmallPkgs`.
 
 ## Framework Quirks
-- Uses `flake-parts` + `import-tree ./modules`; every `.nix` under `modules/` is auto-imported as a flake-parts module. Don't leave stray `.nix` files there.
-- Hosts import their own modules with `inherit (inputs.self.modules) nixos;` then `nixos.<name>`.
+- Uses `flake-parts` for flake structure/outputs; NixOS host modules are plain `.nix` modules imported by path from `nixos/<Host>/configuration.nix` (and `flake.nix` for host wiring).
+- `import-tree` remains in inputs and is used by `nixos/Zeus/features/default.nix` for local feature imports.
 - Zeus Secure Boot is shim-based (no Lanzaboote): `nixos/common/features/system/boot/secure-boot.nix` installs Debian-signed shim as `BOOTX64.EFI`/`systemd-bootx64.efi` and chains to Debian-signed `grubx64.efi` (actually systemd-boot). Keep this when touching boot config.
 - NixOS/Home Manager track 26.05; dependencies come from flake inputs. `multiverse` is available as an input/module.
 

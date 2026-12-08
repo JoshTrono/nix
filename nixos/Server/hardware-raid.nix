@@ -15,7 +15,7 @@
 
   # / , /boot and /boot2 come from ./disko.nix (RAID 1).
   # /mnt/mainlibrary (the separate data disk) is declared in
-  # modules/nixos/server/mainlibrary.nix, so regenerating this file never drops it.
+  # nixos/Server/mainlibrary.nix, so regenerating this file never drops it.
 
   swapDevices = [ ];
 

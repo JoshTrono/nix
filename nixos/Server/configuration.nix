@@ -8,23 +8,21 @@
   vars,
   ...
 }:
-let
-  inherit (inputs.self.modules) nixos;
-in
 {
   # You can import other NixOS modules here
   imports = [
-    # Modules exported by your own flake (from modules/)
-    nixos.base
-    nixos.nh
-    nixos.immich
-    nixos.netbird
-    nixos.forgejo
-    nixos.nixCaches
-    nixos.jellyfin
-    nixos.serverFirewall
-    nixos.users
-    nixos.ssh
+    ../common/base.nix
+    ../common/nh.nix
+    ../common/nix-caches.nix
+    ../common/users.nix
+    ../common/ssh.nix
+    ../common/netbird.nix
+
+    ./immich.nix
+    ./forgejo.nix
+    ./jellyfin.nix
+    ./firewall.nix
+
     # Or modules from other flakes (such as nixos-hardware):
     inputs.hardware.nixosModules.common-cpu-amd
     # inputs.hardware.nixosModules.common-ssd

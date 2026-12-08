@@ -49,14 +49,6 @@
         hosts = import ./variables.nix;
       in
       {
-        imports = [
-          # Provides the 'flake.modules.<class>.<name>' option
-          flake-parts.flakeModules.modules
-
-          # Loads every .nix file under ./modules as a flake-parts module
-          (inputs.import-tree ./modules)
-        ];
-
         systems = [
           # keep-sorted start
           "aarch64-linux"
@@ -106,8 +98,6 @@
           # Your custom packages and modifications, exported as overlays
           overlays.default = lib.composeManyExtensions (import ./overlays { inherit inputs; }); # NixOS configuration entrypoint
           # Available through 'nixos-rebuild --flake .#<name>'
-          # (The modules themselves are exported as flake.modules.nixos.* by
-          # the files under ./modules, loaded with import-tree above.)
           nixosConfigurations = {
             Zeus = inputs.nixpkgs.lib.nixosSystem {
               specialArgs = {
@@ -149,7 +139,7 @@
                 ./nixos/Server/configuration.nix
                 ./nixos/Server/hardware-raid.nix
                 ./nixos/Server/disko.nix
-                self.modules.nixos.mainlibrary
+                ./nixos/Server/mainlibrary.nix
               ];
             };
 

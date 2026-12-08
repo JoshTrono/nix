@@ -11,7 +11,7 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
 
   # The test VM has no Netbird, so keep SSH and the web UIs reachable on every
-  # interface instead of the Netbird-only rules from modules/nixos/server/firewall.nix.
+  # interface instead of the Netbird-only rules from nixos/Server/firewall.nix.
   services.openssh.openFirewall = lib.mkForce true;
   networking.firewall.allowedTCPPorts = [
     config.services.immich.port
