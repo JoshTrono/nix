@@ -28,10 +28,10 @@
     # You can add overlays here
     overlays = [
       # Add overlays your own flake exports (from overlays and pkgs dir):
-      inputs.self.overlays.additions
-      inputs.self.overlays.modifications
-      inputs.self.overlays.unstable-packages
-
+      #      inputs.self.overlays.additions
+      #     inputs.self.overlays.modifications
+      #    inputs.self.overlays.unstable-packages
+      inputs.self.overlays.default
       # You can also add overlays exported from other flakes:
       # neovim-nightly-overlay.overlays.default
 
@@ -66,6 +66,7 @@
   home.packages = with pkgs; [
     jetbrains.pycharm
     jetbrains.rider
+    opencode
   ];
 
   programs.vscodium = {

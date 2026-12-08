@@ -29,13 +29,6 @@
     # --- Multiverse (Pull Any Published Package) ---
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
-    # lanzaboote = {
-    #   # https://github.com/nix-community/lanzaboote/tags
-    #   url = "github:nix-community/lanzaboote/v1.2.0";
-    #   # follows unstable since lanzaboote recommends to run on unstable since it's active development
-    #   inputs.nixpkgs.follows = "nixpkgs-unstable";
-    # };
-
   };
 
   outputs =
@@ -123,7 +116,6 @@
               };
 
               modules = [
-
                 ./nixos/Zeus/configuration.nix
               ];
             };

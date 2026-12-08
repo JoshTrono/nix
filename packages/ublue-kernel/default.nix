@@ -1,3 +1,4 @@
+
 {
   # keep-sorted start
   fetchurl,
@@ -8,20 +9,25 @@
   writers,
   nvidiaSupport ? false,
   # keep-sorted end
-  # what the kernel is built with; nixos checks it before enabling what depends on it
+
+  # What the kernel is built with; NixOS checks it before enabling
+  # options that depend on it.
   features ? {
     efiBootStub = true;
     ia32Emulation = true;
   },
   ...
 }:
+
 let
   sources = lib.importJSON ./sources.json;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ublue-kernel";
 
-  version = "${finalAttrs.passthru.modDirVersion}+nvidia-${sources.nvidia.version}";
+  version =
+    "${finalAttrs.passthru.modDirVersion}"
+    + lib.optionalString nvidiaSupport "-nvidia-${sources.nvidia.version}";
 
   srcs =
     let
@@ -30,12 +36,10 @@ stdenv.mkDerivation (finalAttrs: {
         fetchurl {
           name = "${image}.tar.gz";
           url = "https://ghcr.io/v2/ublue-os/${image}/blobs/sha256:${digest}";
-
           sha256 = digest;
-
           curlOptsList = [
             "--header"
-            "Authorization: Bearer QQ==" # ghcr wants a token even for public images, but accepts any
+            "Authorization: Bearer QQ=="
           ];
         };
     in
@@ -50,7 +54,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   outputs = [ "out" ] ++ lib.optionals nvidiaSupport [ "nvidia" ];
 
-  nativeBuildInputs = [ libarchive ];
+  nativeBuildInputs = [
+    libarchive
+    pkgs.kmod
+  ];
 
   installPhase = ''
     runHook preInstall
@@ -58,51 +65,74 @@ stdenv.mkDerivation (finalAttrs: {
     release=${finalAttrs.passthru.modDirVersion}
     modules=lib/modules/$release
 
+    # Extract the Fedora kernel RPMs.
     bsdtar --extract --file kernel-rpms/kernel-core-$release.rpm
     bsdtar --extract --file kernel-rpms/kernel-modules-$release.rpm
-    bsdtar --extract --file rpms/kmods/kmod-nvidia-$release-${sources.nvidia.version}-*.rpm
 
-    install -D --mode=644 $modules/vmlinuz $out/${finalAttrs.passthru.target}
-    install -D --mode=644 $modules/config $out/config
+    # Install the kernel image and configuration.
+    install -D --mode=644 "$modules/vmlinuz" "$out/${finalAttrs.passthru.target}"
+    install -D --mode=644 "$modules/config" "$out/config"
 
-    mkdir --parents $out/$modules $nvidia/$modules
+    # Copy the complete kernel module tree, including metadata.
+    mkdir --parents "$out/$modules"
+    cp --archive "$modules/." "$out/$modules/"
 
-    cp --recursive $modules/kernel $modules/modules.{order,builtin,builtin.modinfo} $out/$modules
-    cp --recursive $modules/extra/nvidia $nvidia/$modules
+    # depmod doesn't match paths with '..' (the amdgpu display tests).
+    sed --in-place --regexp-extended ':a; s|[^/]+/\.\./||; ta' \
+      "$out/$modules/modules.order"
 
-    # depmod doesn't match paths with `..` (the amdgpu display tests), and nixos then takes those modules for external ones
-    sed --in-place --regexp-extended ':a; s|[^/]+/\.\./||; ta' $out/$modules/modules.order
+    # Keep the signed modules intact.
+    touch "$out/$modules/modules.cer"
 
-    # nixos merges the kmodigest certificates of the modules; the vendor signed these without any; create empty ones
-    touch $out/$modules/modules.cer
-    for module in $nvidia/$modules/nvidia/*.ko.xz; do
-      touch ''${module%.xz}.cer
-    done
+    # Generate module dependency and alias indexes.
+    depmod -b "$out" "$release"
+
+    ${lib.optionalString nvidiaSupport ''
+      # Extract the NVIDIA kernel module RPM.
+      bsdtar --extract --file rpms/kmods/kmod-nvidia-${finalAttrs.passthru.modDirVersion}-${sources.nvidia.version}-*.rpm
+
+      # Copy NVIDIA modules into their separate output.
+      mkdir --parents "$nvidia/$modules"
+      cp --recursive "$modules/extra/nvidia" "$nvidia/$modules"
+
+      # Preserve the module signing markers.
+      for module in "$nvidia/$modules"/nvidia/*.ko.xz; do
+        if [ -f "$module" ]; then
+          touch "''${module%.xz}.cer"
+        fi
+      done
+
+      # Generate dependency and alias indexes for NVIDIA modules.
+      depmod -b "$nvidia" "$release"
+    ''}
 
     runHook postInstall
   '';
 
-  # keep the signed modules intact
+  # Keep the signed modules intact.
   dontStrip = true;
   dontPatchELF = true;
 
   passthru = {
     inherit features stdenv;
+
+    # Compatibility attributes used by linuxPackagesFor and
+    # external kernel-module derivations.
     commonMakeFlags = pkgs.linuxPackages.kernel.commonMakeFlags;
-    nvidiaSource = sources.nvidia;
+    moduleBuildDependencies = pkgs.linuxPackages.kernel.moduleBuildDependencies;
 
     modDirVersion = sources.kernel.version;
 
     target = "bzImage";
 
-    buildDTBs = false; # `hardware.deviceTree.enable` defaults to it
+    buildDTBs = false; # hardware.deviceTree.enable defaults to it
 
     kernelAtLeast = lib.versionAtLeast sources.kernel.version;
     kernelOlder = lib.versionOlder sources.kernel.version;
 
     configfile = "${finalAttrs.finalPackage}/config";
 
-    # the systemd initrd includes `kmod` only for kernels with modules
+    # The systemd initrd includes kmod only for kernels with modules.
     config = {
       isSet = option: option == "MODULES";
       isYes = option: option == "MODULES";
@@ -111,6 +141,9 @@ stdenv.mkDerivation (finalAttrs: {
     updateScript = writers.writePython3 "update-ublue-kernel" {
       doCheck = false; # treefmt lints the script with ruff
     } (builtins.readFile ./update-ublue-kernel.py);
+  }
+  // lib.optionalAttrs nvidiaSupport {
+    nvidiaSource = sources.nvidia;
   };
 
   meta = {

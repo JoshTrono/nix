@@ -41,6 +41,7 @@ in
     ];
   };
   networking.networkmanager.wifi.powersave = false;
+
   swapDevices = [
     {
       device = "/var/lib/swapfile";

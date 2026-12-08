@@ -1,25 +1,25 @@
 # AGENTS.md
 
 ## Key Commands
-- `nix flake check` (validate the flake)
+- `nix flake check` (validate the flake/evals)
 - `nixos-rebuild build --flake .#<Zeus|Server|ServerRaid|ServerRaidVM>` (build a host without activating it)
-- `nix build .#netextender` (build the custom netextender package)
+- `nix build .#netextender` / `nix build .#debian-signed-boot` (build custom packages from `packages/`)
 
 ## Repo Structure
-- `flake.nix`: inputs and outputs, including every `nixosConfigurations` entry.
-- `variables.nix`: per-host values passed to modules as `vars` (hostname, username, SSH keys, deploy branch).
-- `modules/nixos/`: NixOS modules, each defining `flake.modules.nixos.<name>`. Shared by every host: `base`, `users`, `ssh`, `nh`, `nixCaches`, `netbird`. Server-only modules are in `modules/nixos/server/`.
-- `nixos/<Host>/`: host entry points (`configuration.nix`, hardware config, and for the Server `disko.nix` plus install notes).
+- `flake.nix`: flake-parts entrypoint; defines `nixosConfigurations` and exposes `overlays.default`.
+- `variables.nix`: per-host `vars` passed via `specialArgs` (`hostname`, `username`, `sshKeys`, `deployRef`, optional `flakeAttr`).
+- `modules/nixos/`: NixOS modules as flake-parts modules defining `flake.modules.nixos.<name>`. Common: `base`, `users`, `ssh`, `nh`, `nixCaches`, `netbird`, etc. Server-only modules live in `modules/nixos/server/`.
+- `nixos/<Host>/`: host entrypoints. Server has `disko.nix` + `hardware-raid.nix` for RAID install (`nixos/Server/SERVER-INSTALL.md`).
+- `nixos/common/features/`: reusable NixOS feature snippets imported directly by hosts (not flake-parts modules).
 - `home-manager/`: standalone Home Manager config for Zeus.
-- `pkgs/` and `overlays/`: custom packages (netextender) and the overlays that expose them and `pkgs.unstable`.
+- `packages/` + `overlays/default.nix`: local packages/overrides (`netextender`, `debian-signed-boot`, `ublue-kernel`); overlay also provides `pkgs.unstable`/`pkgs.unstableSmallPkgs`.
 
 ## Framework Quirks
-- Uses `flake-parts`. `import-tree` loads every `.nix` file under `modules/` as a flake-parts module, so a new file there is picked up automatically; don't leave stray `.nix` files in `modules/`.
-- Hosts pull modules in with `inherit (inputs.self.modules) nixos;` and then `nixos.<name>`.
-- NixOS 26.05 and Home Manager release-26.05. `pkgs.unstable` comes from nixpkgs-unstable through an overlay.
-- `multiverse` provides `pkgs.multiverse` for pulling older package versions.
+- Uses `flake-parts` + `import-tree ./modules`; every `.nix` under `modules/` is auto-imported as a flake-parts module. Don't leave stray `.nix` files there.
+- Hosts import their own modules with `inherit (inputs.self.modules) nixos;` then `nixos.<name>`.
+- Zeus Secure Boot is shim-based (no Lanzaboote): `nixos/common/features/system/boot/secure-boot.nix` installs Debian-signed shim as `BOOTX64.EFI`/`systemd-bootx64.efi` and chains to Debian-signed `grubx64.efi` (actually systemd-boot). Keep this when touching boot config.
+- NixOS/Home Manager track 26.05; dependencies come from flake inputs. `multiverse` is available as an input/module.
 
 ## Constraints
-- This repo is public: never commit passwords, keys or tokens.
-- Target NixOS 26.05; all dependencies must come from flake inputs.
-- The Server auto-upgrades as root from the branch in `vars.deployRef`, so treat that branch as production.
+- This repo is public: never commit passwords, keys, or tokens.
+- Server auto-upgrades as root from `vars.deployRef` (`github:joshtrono/nix/<deployRef>#<flakeAttr|hostname>`); treat that branch as production.

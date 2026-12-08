@@ -1,6 +1,7 @@
 # modules/nixos/bootloader.nix
-# Plymouth splash, quiet boot and TPM2 support. Secure Boot (Lanzaboote) for
-# Zeus is wired up in flake.nix, which also forces systemd-boot off.
+# Plymouth splash, quiet boot and TPM2 support. Secure Boot for Zeus is
+# provided by Debian's signed shim + signed systemd-boot (see
+# nixos/common/features/system/boot/secure-boot.nix).
 { inputs, ... }:
 {
   flake.modules.nixos.bootloader =
