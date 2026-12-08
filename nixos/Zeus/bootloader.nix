@@ -1,6 +1,6 @@
 # Plymouth splash, quiet boot and TPM2 support. Secure Boot for Zeus is
 # provided by Debian's signed shim + signed systemd-boot (see
-# nixos/common/features/system/boot/secure-boot.nix).
+# nixos/Zeus/features/boot/secure-boot.nix).
 { pkgs, ... }:
 {
   boot.loader.timeout = 5;
@@ -16,7 +16,7 @@
     pkgs.sbctl
   ];
 
-  # TPM support: systemd-based initrd is needed for TPM2 LUKS unlock
+  # TPM support (systemd-based initrd, needed for TPM2 LUKS unlock, is the only initrd in 26.11)
   security.tpm2.enable = true;
 
   boot.plymouth = {

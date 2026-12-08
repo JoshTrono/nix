@@ -22,12 +22,11 @@
     ./programs.nix
     ./multiverse.nix
     ./vm.nix
-    # ./netbird.nix
     ./netextender.nix
 
     inputs.hardware.nixosModules.framework-16-amd-ai-300-series
 
-    ./features # this will be the future of this - just one module change at a time.
+    ./features # gaming and boot feature modules
 
     ./hardware-configuration.nix
   ];

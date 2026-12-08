@@ -5,6 +5,8 @@ let
 in
 {
   boot.loader.systemd-boot = {
+    # bootctl cannot manage shim-owned EFI binaries in this setup.
+    graceful = true;
     # Keep signed artifacts in the ESP; shim looks for grubx64.efi/mmx64.efi next
     # to itself, and NixOS installs/boots EFI/systemd/systemd-bootx64.efi.
     extraFiles = {

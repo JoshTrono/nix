@@ -16,7 +16,7 @@
     ../common/nix-caches.nix
     ../common/users.nix
     ../common/ssh.nix
-    ../common/netbird.nix
+    ./netbird.nix
 
     ./immich.nix
     ./forgejo.nix
