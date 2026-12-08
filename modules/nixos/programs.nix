@@ -8,13 +8,13 @@
       ...
     }:
     {
-#
+      #
       nixpkgs.config.permittedInsecurePackages = [
         "electron-39.8.10"
       ];
 
       environment.systemPackages = with pkgs; [
-   flatpak
+        flatpak
         nixfmt
         discord
         freerdp
@@ -38,7 +38,7 @@
 
       #OBS
       programs.obs-studio = {
-        enableVirtualCamera = true;
+        # enableVirtualCamera = true;
         enable = true;
 
         plugins = with pkgs.obs-studio-plugins; [

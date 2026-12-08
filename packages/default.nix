@@ -8,5 +8,6 @@ in
   # keep-sorted start
   debian-signed-boot = pkgs.callPackage ./debian-signed-boot { };
   ublue-kernel = pkgs.callPackage ./ublue-kernel { };
+  netextender = pkgs.callPackage ./netextender { };
   # keep-sorted end
 }

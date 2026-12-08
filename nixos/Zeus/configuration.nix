@@ -34,7 +34,7 @@ in
 
     ./hardware-configuration.nix
   ];
-
+  hardware.framework.enableKmod = false;
   networking.networkmanager = {
     plugins = with pkgs; [
       networkmanager-openvpn

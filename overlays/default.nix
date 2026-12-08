@@ -12,7 +12,7 @@
 
   # must precede the local overlays that extend it
   (final: _prev: {
-    unstablePkgs = import inputs.nixpkgs-unstable {
+    unstable = import inputs.nixpkgs-unstable {
       localSystem = final.stdenv.hostPlatform.system;
 
       inherit (final) config;

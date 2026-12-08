@@ -18,7 +18,8 @@
       # keep-sorted end
     };
 
-    kernelPackages = pkgs.linuxPackagesFor pkgs.ublue-kernel;
+    # kernelPackages = pkgs.linuxPackagesFor pkgs.ublue-kernel;
+    kernelPackages = lib.mkForce (pkgs.linuxPackagesFor pkgs.ublue-kernel);
   };
 
   hardware.nvidia.package =

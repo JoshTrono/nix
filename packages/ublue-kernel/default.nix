@@ -4,7 +4,9 @@
   lib,
   libarchive,
   stdenv,
+  pkgs,
   writers,
+  nvidiaSupport ? false,
   # keep-sorted end
   # what the kernel is built with; nixos checks it before enabling what depends on it
   features ? {
@@ -39,16 +41,14 @@ stdenv.mkDerivation (finalAttrs: {
     in
     [
       (fetchLayer "akmods" sources.kernel.layerDigest)
+    ]
+    ++ lib.optionals nvidiaSupport [
       (fetchLayer "akmods-nvidia-open" sources.nvidiaModules.layerDigest)
     ];
 
   sourceRoot = ".";
 
-  outputs = [
-    "out" # the first output is the default one
-
-    "nvidia"
-  ];
+  outputs = [ "out" ] ++ lib.optionals nvidiaSupport [ "nvidia" ];
 
   nativeBuildInputs = [ libarchive ];
 
@@ -88,7 +88,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     inherit features stdenv;
-
+    commonMakeFlags = pkgs.linuxPackages.kernel.commonMakeFlags;
     nvidiaSource = sources.nvidia;
 
     modDirVersion = sources.kernel.version;

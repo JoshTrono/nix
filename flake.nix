@@ -111,8 +111,7 @@
         # System-independent outputs
         flake = {
           # Your custom packages and modifications, exported as overlays
-          overlays.default = inputs.nixpkgs.lib.composeManyExtensions (import ./overlays { inherit inputs; });
-          # NixOS configuration entrypoint
+          overlays.default = lib.composeManyExtensions (import ./overlays { inherit inputs; }); # NixOS configuration entrypoint
           # Available through 'nixos-rebuild --flake .#<name>'
           # (The modules themselves are exported as flake.modules.nixos.* by
           # the files under ./modules, loaded with import-tree above.)
