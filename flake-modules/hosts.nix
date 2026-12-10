@@ -20,7 +20,12 @@ let
 in
 {
   flake.nixosConfigurations = {
-    Zeus = mkHost "Zeus" "Zeus" [ ];
+    Zeus = mkHost "Zeus" "Zeus" [
+      inputs.chaotic.nixosModules.nyx-cache
+      inputs.chaotic.nixosModules.nyx-overlay
+      inputs.chaotic.nixosModules.nyx-registry
+      inputs.chaotic.nixosModules.cachyos-eac
+    ];
 
     Server = mkHost "Server" "Server" [
       ../nixos/Server/hardware-configuration.nix

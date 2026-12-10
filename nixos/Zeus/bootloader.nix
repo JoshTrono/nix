@@ -1,7 +1,7 @@
 # Plymouth splash, quiet boot and TPM2 support. Secure Boot for Zeus is
 # provided by Debian's signed shim + signed systemd-boot (see
 # nixos/Zeus/features/boot/secure-boot.nix).
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   boot.loader.timeout = 5;
 
@@ -33,6 +33,8 @@
     "udev.log_level=3"
     "usbcore.autosuspend=-1"
   ];
+
+  boot.kernelPackages = lib.mkForce pkgs.linuxPackages_cachyos-eac-bin;
 
   boot.tmp.cleanOnBoot = true;
 }

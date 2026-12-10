@@ -28,6 +28,8 @@
 
     # Multiverse (Pull Any Published Package)
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
   };
 
   outputs =
