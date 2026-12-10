@@ -18,9 +18,6 @@
     # inputs.nix-colors.homeManagerModules.default
 
     # You can also split up your configuration and import pieces of it here:
-    # ./nvim.nix
-    # ./dotnet.nix
-    # ./gnome.nix
     ./firefox.nix
   ];
 
@@ -28,10 +25,10 @@
     # You can add overlays here
     overlays = [
       # Add overlays your own flake exports (from overlays and pkgs dir):
-      inputs.self.overlays.additions
-      inputs.self.overlays.modifications
-      inputs.self.overlays.unstable-packages
-
+      #      inputs.self.overlays.additions
+      #     inputs.self.overlays.modifications
+      #    inputs.self.overlays.unstable-packages
+      inputs.self.overlays.default
       # You can also add overlays exported from other flakes:
       # neovim-nightly-overlay.overlays.default
 
@@ -66,7 +63,32 @@
   home.packages = with pkgs; [
     jetbrains.pycharm
     jetbrains.rider
+    opencode
   ];
+
+  programs.vscodium = {
+    enable = true;
+
+    package = pkgs.vscode-with-extensions.override {
+      vscode = pkgs.vscodium;
+
+      vscodeExtensions = with pkgs.vscode-extensions; [
+        bbenoist.nix
+        jnoortheen.nix-ide
+      ];
+    };
+
+    profiles.default = {
+      userSettings = {
+        "editor.formatOnSave" = true;
+
+        "[nix]" = {
+          "editor.defaultFormatter" = "jnoortheen.nix-ide";
+          "editor.formatOnSave" = true;
+        };
+      };
+    };
+  };
 
   # TODO: Set your username
   home = {

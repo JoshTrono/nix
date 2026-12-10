@@ -1,25 +1,32 @@
 # AGENTS.md
 
 ## Key Commands
-- `nix flake check` (validate the flake)
+- `nix flake check` (validate the flake/evals)
 - `nixos-rebuild build --flake .#<Zeus|Server|ServerRaid|ServerRaidVM>` (build a host without activating it)
-- `nix build .#netextender` (build the custom netextender package)
+- `nix build .#netextender` / `nix build .#debian-signed-boot` (build custom packages from `packages/`)
+- `nix fmt` (format with `nixfmt`, exposed as the flake formatter)
 
 ## Repo Structure
-- `flake.nix`: inputs and outputs, including every `nixosConfigurations` entry.
-- `variables.nix`: per-host values passed to modules as `vars` (hostname, username, SSH keys, deploy branch).
-- `modules/nixos/`: NixOS modules, each defining `flake.modules.nixos.<name>`. Shared by every host: `base`, `users`, `ssh`, `nh`, `nixCaches`, `netbird`. Server-only modules are in `modules/nixos/server/`.
-- `nixos/<Host>/`: host entry points (`configuration.nix`, hardware config, and for the Server `disko.nix` plus install notes).
+- `flake.nix`: thin `flake-parts` entrypoint (`inputs`, `systems`, `imports = [ ./flake-modules ]`).
+- `flake-modules/`: flake outputs, split by concern:
+  - `hosts.nix`: one `mkHost` helper plus the four `nixosConfigurations`.
+  - `packages.nix`: `perSystem.packages` (built with `allowUnfree = true`) and `formatter`.
+  - `overlays.nix`: exports `overlays.default`.
+  - `home.nix`: standalone `homeConfigurations` for Zeus.
+- `variables.nix`: shared defaults plus per-host `vars` passed via `specialArgs` (`hostname`, `username`, `system`, `sshKeys`, `deployRef`, optional `flakeAttr`).
+- `nixos/common/`: shared NixOS modules imported by host configs (`base`, `users`, `ssh`, `nh`, `nix-caches`) plus shared assets.
+- `nixos/Zeus/`: Zeus host config and Zeus-only modules (`configuration.nix`, `hardware-configuration.nix`, `bootloader.nix`, `de.nix`, `programs.nix`, `vm.nix`, `netextender.nix`, `multiverse.nix`, ...).
+- `nixos/Zeus/features/`: Zeus-only feature modules (`gaming/`, `boot/`); `default.nix` auto-imports everything below it with `import-tree`.
+- `nixos/Server/`: Server host config and server-only modules (`configuration.nix`, `hardware-*.nix`, `disko.nix`, `immich.nix`, `jellyfin.nix`, `forgejo.nix`, `firewall.nix`, `mainlibrary.nix`, `netbird.nix`, `SERVER-INSTALL.md`).
 - `home-manager/`: standalone Home Manager config for Zeus.
-- `pkgs/` and `overlays/`: custom packages (netextender) and the overlays that expose them and `pkgs.unstable`.
+- `packages/` + `overlays/default.nix`: local packages/overrides (`netextender`, `debian-signed-boot`, `ublue-kernel`); the overlay also provides `pkgs.unstable`.
 
 ## Framework Quirks
-- Uses `flake-parts`. `import-tree` loads every `.nix` file under `modules/` as a flake-parts module, so a new file there is picked up automatically; don't leave stray `.nix` files in `modules/`.
-- Hosts pull modules in with `inherit (inputs.self.modules) nixos;` and then `nixos.<name>`.
-- NixOS 26.05 and Home Manager release-26.05. `pkgs.unstable` comes from nixpkgs-unstable through an overlay.
-- `multiverse` provides `pkgs.multiverse` for pulling older package versions.
+- Uses `flake-parts`: flake outputs live in `flake-modules/`, while NixOS host modules stay plain `.nix` modules imported by path from `nixos/<Host>/configuration.nix`.
+- `import-tree` is used by `nixos/Zeus/features/default.nix` to import every file in that directory tree, skipping `default.nix` itself.
+- Zeus Secure Boot is shim-based (no Lanzaboote): `nixos/Zeus/features/boot/secure-boot.nix` installs Debian-signed shim as `BOOTX64.EFI`/`systemd-bootx64.efi` and chains to Debian-signed `grubx64.efi` (actually systemd-boot). Keep this when touching boot config.
+- NixOS/Home Manager track 26.11; dependencies come from flake inputs. `multiverse` is available as an input/module.
 
 ## Constraints
-- This repo is public: never commit passwords, keys or tokens.
-- Target NixOS 26.05; all dependencies must come from flake inputs.
-- The Server auto-upgrades as root from the branch in `vars.deployRef`, so treat that branch as production.
+- This repo is public: never commit passwords, keys, or tokens.
+- Server auto-upgrades as root from `vars.deployRef` (`github:joshtrono/nix/<deployRef>#<flakeAttr|hostname>`); treat that branch as production.

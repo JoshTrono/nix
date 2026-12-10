@@ -96,12 +96,12 @@ Check it parses: `nix-instantiate --parse nixos/Server/hardware-raid.nix >/dev/n
 
 ## 5. The main library disk
 
-`/mnt/mainlibrary` is declared in `modules/nixos/server/mainlibrary.nix` and
+`/mnt/mainlibrary` is declared in `nixos/Server/mainlibrary.nix` and
 imported by the `ServerRaid` output, so regenerating `hardware-raid.nix` in
 step 4 does not touch it.
 
 Immich stores its media in `/mnt/mainlibrary/immich`
-(`modules/nixos/server/immich.nix`), so Immich expects this mount to exist. The
+(`nixos/Server/immich.nix`), so Immich expects this mount to exist. The
 mount is strict: if the disk is missing at boot, the machine drops to emergency
 mode.
 
@@ -112,11 +112,11 @@ mode.
    sudo blkid                       # find the ext4 entry for the data array (not the new RAID 1 disks)
    ```
 
-2. Compare it with the UUID in `modules/nixos/server/mainlibrary.nix`
+2. Compare it with the UUID in `nixos/Server/mainlibrary.nix`
    (`0d77e4fd-206d-48b3-a653-62e552f80198`, from the previous install). If
    `blkid` shows a different one, edit that file.
 
-3. No data disk attached? Remove `self.modules.nixos.mainlibrary` from the
+3. No data disk attached? Remove `./nixos/Server/mainlibrary.nix` from the
    `ServerRaid` modules in `flake.nix` before installing, and add it back later.
 
 ## 6. Install

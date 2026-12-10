@@ -1,22 +1,23 @@
-{ lib
-, stdenv
-, fetchurl
-, autoPatchelfHook
-, makeWrapper
-, wrapGAppsHook3
-, ppp
-, openssl
-, zlib
-, glib
-, glib-networking
-, gsettings-desktop-schemas
-, adwaita-icon-theme
-, gtk3
-, cairo
-, pango
-, gdk-pixbuf
-, libsoup_3
-, webkitgtk_4_1
+{
+  lib,
+  stdenv,
+  fetchurl,
+  autoPatchelfHook,
+  makeWrapper,
+  wrapGAppsHook3,
+  ppp,
+  openssl,
+  zlib,
+  glib,
+  glib-networking,
+  gsettings-desktop-schemas,
+  adwaita-icon-theme,
+  gtk3,
+  cairo,
+  pango,
+  gdk-pixbuf,
+  libsoup_3,
+  webkitgtk_4_1,
 }:
 
 stdenv.mkDerivation rec {
@@ -31,7 +32,11 @@ stdenv.mkDerivation rec {
   # The 10.3 tarball unpacks into a single "netextender/" directory.
   sourceRoot = "netextender";
 
-  nativeBuildInputs = [ autoPatchelfHook makeWrapper wrapGAppsHook3 ];
+  nativeBuildInputs = [
+    autoPatchelfHook
+    makeWrapper
+    wrapGAppsHook3
+  ];
   buildInputs = [
     stdenv.cc.cc.lib
     openssl

@@ -9,23 +9,20 @@
 # networking.nftables.enable = true and:
 #   networking.firewall.extraInputRules =
 #     "ip saddr 192.168.1.0/24 tcp dport { 8096, 2283 } accept";
+{ config, ... }:
+let
+  # Read from the client config instead of hardcoding it: the interface
+  # NixOS creates for `services.netbird.clients.wt0` is not necessarily
+  # called "wt0".
+  netbirdIf = config.services.netbird.clients.wt0.interface;
+in
 {
-  flake.modules.nixos.serverFirewall =
-    { config, ... }:
-    let
-      # Read from the client config instead of hardcoding it: the interface
-      # NixOS creates for `services.netbird.clients.wt0` is not necessarily
-      # called "wt0".
-      netbirdIf = config.services.netbird.clients.wt0.interface;
-    in
-    {
-      services.openssh.openFirewall = false;
+  services.openssh.openFirewall = false;
 
-      networking.firewall.interfaces.${netbirdIf}.allowedTCPPorts = [
-        22 # ssh
-        config.services.immich.port
-        8096 # jellyfin http
-        8920 # jellyfin https
-      ];
-    };
+  networking.firewall.interfaces.${netbirdIf}.allowedTCPPorts = [
+    22 # ssh
+    config.services.immich.port
+    8096 # jellyfin http
+    8920 # jellyfin https
+  ];
 }

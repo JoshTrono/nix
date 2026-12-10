@@ -1,45 +1,46 @@
-# Per-host values, passed to every module as `vars` (see flake.nix).
+# Per-host values, passed to every module as `vars` (see flake-modules/hosts.nix).
 let
   # SSH public keys allowed to log in as the main user, on every host.
   # Paste yours here, e.g. "ssh-ed25519 AAAA... you@host".
   # While this list is empty the Server still accepts SSH password logins (and
   # the build prints a warning); once it has a key, password logins turn off.
   sshKeys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGq8FanbS4CL+r5FryuGla6b3XbLV/7o1MSZ5bXD6CW9 joshua@zeus"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGK0uP2+o9a2cebdb4dCgYUH3pH7l9rbBFHi0nmr2m/Z joshua@Zeus"
 
   ];
 
   # Branch the Server's nightly auto-upgrade follows. Point this at a protected
   # branch (e.g. "deploy") that you merge into on purpose, instead of master.
   deployRef = "master";
-in
-{
-  Zeus = {
-    hostname = "Zeus";
+
+  # Values every host shares. Host blocks below only add what differs.
+  common = {
     username = "joshua";
     system = "x86_64-linux";
     inherit sshKeys;
   };
-  Server = {
-    hostname = "Server";
-    username = "joshua";
-    system = "x86_64-linux";
-    inherit sshKeys deployRef;
+in
+{
+  Zeus = common // {
+    hostname = "Zeus";
   };
+
+  Server = common // {
+    hostname = "Server";
+    inherit deployRef;
+  };
+
   # Server installed on two disks in RAID 1. Same hostname, different flake output.
-  ServerRaid = {
+  ServerRaid = common // {
     hostname = "Server";
     flakeAttr = "ServerRaid";
-    username = "joshua";
-    system = "x86_64-linux";
-    inherit sshKeys deployRef;
+    inherit deployRef;
   };
+
   # VM copy of ServerRaid for testing the install. Same hostname, different flake output.
-  ServerRaidVM = {
+  ServerRaidVM = common // {
     hostname = "Server";
     flakeAttr = "ServerRaidVM";
-    username = "joshua";
-    system = "x86_64-linux";
-    inherit sshKeys deployRef;
+    inherit deployRef;
   };
 }

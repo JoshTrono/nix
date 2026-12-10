@@ -14,26 +14,14 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/mapper/luks-08efad70-a91b-456a-9b28-f4ce762bae9f";
-      fsType = "btrfs";
+    { device = "/dev/mapper/luks-75e64851-2aa3-42a8-9bb0-daacba1df251";
+      fsType = "ext4";
     };
 
-  boot.initrd.luks.devices."luks-08efad70-a91b-456a-9b28-f4ce762bae9f".device = "/dev/disk/by-uuid/08efad70-a91b-456a-9b28-f4ce762bae9f";
-
-  fileSystems."/nix" =
-    { device = "/dev/mapper/luks-08efad70-a91b-456a-9b28-f4ce762bae9f";
-      fsType = "btrfs";
-      options = [ "subvol=nix" ];
-    };
-
-  fileSystems."/home" =
-    { device = "/dev/mapper/luks-08efad70-a91b-456a-9b28-f4ce762bae9f";
-      fsType = "btrfs";
-      options = [ "subvol=home" ];
-    };
+  boot.initrd.luks.devices."luks-75e64851-2aa3-42a8-9bb0-daacba1df251".device = "/dev/disk/by-uuid/75e64851-2aa3-42a8-9bb0-daacba1df251";
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/B9ED-0069";
+    { device = "/dev/disk/by-uuid/B463-7756";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
