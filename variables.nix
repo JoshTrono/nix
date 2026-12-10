@@ -5,7 +5,7 @@ let
   # While this list is empty the Server still accepts SSH password logins (and
   # the build prints a warning); once it has a key, password logins turn off.
   sshKeys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGq8FanbS4CL+r5FryuGla6b3XbLV/7o1MSZ5bXD6CW9 joshua@zeus"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGK0uP2+o9a2cebdb4dCgYUH3pH7l9rbBFHi0nmr2m/Z joshua@Zeus"
 
   ];
 
